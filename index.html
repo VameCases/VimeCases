@@ -398,8 +398,7 @@ footer{text-align:center;color:#707998;padding:0 0 24px;font-size:11.5px}
   <section class="panel" style="margin:26px 0 40px">
     <h2>👤 Профиль</h2>
     <div id="stats"></div>
-    <button class="primary" data-action="withdraw-open" style="margin:14px 8px 0 0" type="button">Вывести vime</button>
-    <button class="secondary" data-action="reset-profile" style="margin-top:14px" type="button">Сбросить прогресс</button>
+    <button class="primary" data-action="withdraw-open" style="margin:14px 0 0 0" type="button">Вывести vime</button>
 
     <div class="support-box">
       <a class="support-link" href="https://t.me/VimeCasesTP_bot" target="_blank">
@@ -437,16 +436,16 @@ footer{text-align:center;color:#707998;padding:0 0 24px;font-size:11.5px}
   </div>
 </div>
 
-<div class="modal" id="wdmodal">
+<<div class="modal" id="wdmodal">
   <div class="dialog">
     <h2>Вывод vime</h2>
-    <p class="sub">Демо-версия: vime на сервер не отправляются. Пароль не нужен.</p>
-    <form onsubmit="withdraw(event)">
+    <p class="sub">Укажи ник, на который владелец сайта выдаст приз.</p>
+    <form id="wdform" novalidate>
       <label class="lbl" for="nick">Твой ник</label>
-      <input id="nick" required minlength="3" maxlength="16" pattern="[A-Za-zА-Яа-яЁё0-9_]+" autocomplete="off">
+      <input id="nick" maxlength="16" autocomplete="off">
       <div id="wdmsg" class="sub"></div>
       <div class="modalactions">
-        <button type="button" class="secondary" onclick="closeWithdraw()">Закрыть</button>
+        <button type="button" class="secondary" data-action="close-withdraw">Закрыть</button>
         <button class="primary" type="submit">Вывести</button>
       </div>
     </form>
@@ -939,16 +938,23 @@ function openWithdraw(){
 function closeWithdraw(){
   document.getElementById('wdmodal').classList.remove('show');
 }
-function withdraw(e){
-  e.preventDefault();
-  const nick = document.getElementById('nick').value;
-  const msg = document.getElementById('wdmsg');
-  if(!nick){ msg.textContent = 'Введи ник.'; return; }
-  msg.textContent = total()
-    ? 'Демо: заявка для ' + nick + ' на ' + fmt(total()) + ' vime оформлена понарошку. Призы остались в инвентаре.'
-    : 'В инвентаре нет vime для вывода.';
-  Haptics.impact('light');
-}
+  function withdraw(e){
+    if(e && e.preventDefault) e.preventDefault();
+    var nickEl = document.getElementById('nick');
+    var nick = nickEl ? nickEl.value.trim() : '';
+    var msg = document.getElementById('wdmsg');
+    if(!msg) return;
+    if(nick.length < 3 || nick.length > 16 || !/^[A-Za-zА-Яа-яЁё0-9_]+$/.test(nick)){
+      msg.textContent = 'Введи корректный ник (3–16 символов: буквы, цифры, _).';
+      return;
+    }
+    if(!total()){
+      msg.textContent = 'В инвентаре нет vime для вывода.';
+      return;
+    }
+    msg.textContent = 'Заявка для ' + nick + ' на ' + fmt(total()) + ' vime оформлена. Призы остались в инвентаре.';
+    Haptics.impact('light');
+  }
 
 /* ===== UPGRADE ===== */
 let upFromSet = new Set();
