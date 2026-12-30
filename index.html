@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d18">
+<title>VimeCases — Mini App</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#0b0d18;--panel:#14182a;--panel2:#1b2037;--line:#2b3150;--text:#f4f5ff;--muted:#9ba3c5;
+  --purple:#8b5cf6;--cyan:#49d7e8;--gold:#ffc968;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --tabh:64px;--vh:100vh;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:radial-gradient(ellipse at 50% -20%,#30205b 0,transparent 45%),var(--bg);
+  background-attachment:fixed;color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Arial,sans-serif;
+  padding-top:var(--safe-top);padding-bottom:calc(var(--tabh) + var(--safe-bottom) + 10px);
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;min-height:100vh;min-height:100dvh;
+}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{font:inherit;cursor:pointer;border:0;color:#fff;background:none;padding:0}
+.wrap{max-width:1120px;margin:auto;padding:0 16px}
+.page[hidden]{display:none!important}
+
+.topbar{position:sticky;top:var(--safe-top);z-index:6;background:#0b0d18e0;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid #ffffff12}
+.topbar-in{height:58px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:18px;white-space:nowrap}
+.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#a78bfa,#5b35bd);display:grid;place-items:center;box-shadow:0 7px 25px #8655ed55;font-size:18px;flex:0 0 34px}
+.topright{display:flex;align-items:center;gap:8px;min-width:0}
+.balance{white-space:nowrap;background:#1b2037;border:1px solid var(--line);border-radius:11px;padding:7px 10px;font-weight:800;color:#a8f3ff;display:flex;align-items:center;gap:5px;font-size:13px;font-variant-numeric:tabular-nums}
+.balance b{font-weight:900}
+.bal-sep{opacity:.35;font-weight:400}
+.soundbtn{width:36px;height:36px;flex:0 0 36px;border-radius:11px;background:#1b2037;border:1px solid var(--line);display:grid;place-items:center;font-size:16px}
+
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;height:calc(var(--tabh) + var(--safe-bottom));padding-bottom:var(--safe-bottom);background:#0e1120f2;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid #ffffff12}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:10.5px;font-weight:800}
+.tab .tab-ic{font-size:19px;line-height:1;filter:grayscale(.4);opacity:.75}
+.tab.on{color:#fff}
+.tab.on .tab-ic{filter:none;opacity:1}
+
+.hero{text-align:center;padding:34px 0 26px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;color:#c5b5ff;background:#8b5cf622;border:1px solid #8b5cf655;border-radius:99px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:.8px}
+h1{font-size:clamp(30px,8.5vw,62px);line-height:1.04;margin:16px 0 12px;letter-spacing:-1.5px}
+.gradient{background:linear-gradient(90deg,#c4b5fd,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:590px;margin:0 auto;font-size:14px}
+.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.stat{background:#151a2d;border:1px solid var(--line);border-radius:12px;padding:8px 13px;color:var(--muted);font-size:12px}
+.stat b{color:#fff;margin-right:5px}
+
+.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:24px 0 14px;flex-wrap:wrap}
+.sectionhead h2{margin:0;font-size:20px}
+.sectionhead span{color:var(--muted);font-size:12px}
+
+.cases{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.case{background:linear-gradient(160deg,#1b2038,#121626);border:1px solid var(--line);border-radius:18px;padding:16px;position:relative;overflow:hidden}
+.case-art{height:170px;display:grid;place-items:center;overflow:hidden;border-radius:13px;background:#0e1222;position:relative;border:1px solid #ffffff12;font-size:64px}
+.case-art img{width:100%;height:100%;object-fit:contain;display:block;padding:6px}
+.case h3{margin:13px 0 3px;font-size:17px}
+.case p{margin:0;color:var(--muted);font-size:12.5px;min-height:40px}
+.casefoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.price{font-weight:900;color:#a8f3ff;font-size:14px;white-space:nowrap}
+.openbtn,.primary{background:linear-gradient(100deg,#8b5cf6,#5968e8);padding:11px 16px;border-radius:11px;font-weight:800;box-shadow:0 6px 18px #7655df33}
+.odds-toggle{margin-top:12px}
+.odds-btn{width:100%;padding:8px 10px;font-size:12px;color:#c9c4e8}
+.odds-list{display:none;margin-top:10px;border-top:1px solid #ffffff12;padding-top:8px}
+.odds-list.show{display:block}
+.odd-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 2px;color:#cbd0e8;font-size:11.5px}
+.odd-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.odd-row span:last-child{color:#a8f3ff;font-weight:800;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.odds-caption{font-size:11px;color:#8992b4;margin:3px 2px 6px}
+
+.lower{display:grid;grid-template-columns:1fr;gap:14px;margin:26px 0 40px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px}
+.panel h2{font-size:18px;margin:0 0 13px}
+.items{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.item{background:var(--panel2);border:1px solid #ffffff0d;border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px}
+.item .emoji{font-size:24px;display:grid;place-items:center;width:32px;flex:0 0 32px}
+.item small{display:block;color:var(--muted);font-size:11px}
+.empty{color:var(--muted);font-size:13px;padding:10px 0}
+.historyrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff0d;font-size:13px}
+.historyrow:last-child{border:0}
+.historyrow span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.historyrow span:last-child{color:#a8f3ff;font-weight:800;flex:0 0 auto}
+footer{text-align:center;color:#707998;padding:0 0 24px;font-size:11.5px}
+footer a{color:#a8f3ff;text-decoration:none;font-weight:700}
+.notice{color:#8892b5;text-align:center;font-size:11.5px;margin:0 0 16px;padding:0 8px}
+
+.modal{position:fixed;inset:0;z-index:20;background:#050610e0;display:none;place-items:center;padding:16px;padding-top:calc(16px + var(--safe-top));padding-bottom:calc(16px + var(--safe-bottom))}
+.modal.show{display:grid}
+.dialog{width:min(510px,100%);background:#171b30;border:1px solid #51417d;border-radius:20px;padding:20px;text-align:center;box-shadow:0 25px 80px #0009;max-height:calc(var(--vh) - 32px);overflow:auto}
+.dialog h2{margin:4px 0}
+.roll{height:140px;margin:16px 0;overflow:hidden;position:relative;border-radius:15px;background:#0d1121;border:1px solid #ffffff12}
+.track{display:flex;gap:8px;padding:14px 0;will-change:transform}
+.tile{flex:0 0 108px;height:112px;border-radius:12px;background:var(--panel2);border-bottom:4px solid var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;text-align:center;padding:0 4px}
+.tile i{font-style:normal;font-size:38px;display:flex;align-items:center;justify-content:center;height:48px}
+.roll:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.tile.hit{animation:hit .6s ease 2 alternate;box-shadow:inset 0 0 28px var(--c)}
+@keyframes hit{to{transform:scale(1.07)}}
+.dialog.multi .roll{height:76px;margin:8px 0}
+.dialog.multi .track{padding:8px 0}
+.dialog.multi .tile{height:60px;font-size:11px;flex:0 0 96px}
+.dialog.multi .tile i{font-size:20px;height:26px}
+.modalactions{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.secondary{background:#292f4b;border:1px solid #424b70;border-radius:11px;padding:10px 16px}
+.secondary:disabled{opacity:.4}
+.win{font-size:19px;font-weight:900;color:#a8f3ff}
+.sub{color:var(--muted);font-size:13px}
+
+#upto,#nick{display:block;width:100%;margin:9px 0 0;padding:11px;border-radius:10px;background:#0d1121;color:var(--text);border:1px solid var(--line);font:inherit;-webkit-appearance:none;appearance:none}
+#upto:focus,#nick:focus{outline:none;border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf633}
+#nick{text-align:center;margin:6px 0 10px}
+.lbl{display:block;color:var(--muted);font-size:12px;text-align:left;margin-top:6px}
+
+.qty{display:flex;gap:8px;align-items:center;margin:0 0 14px;color:var(--muted);font-size:13px}
+.qty button{font-size:13px;padding:8px 14px}
+.qty button.on{background:#8b5cf6;border-color:#c4b5fd}
+
+.feedhead{color:var(--muted);font-size:11.5px;margin-bottom:6px}
+#feed{display:flex;gap:8px;overflow:hidden;margin-bottom:16px;min-height:66px}
+.drop{flex:0 0 150px;background:var(--panel2);border-radius:11px;border-bottom:3px solid var(--c);padding:8px 10px;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.drop b{display:block;color:var(--c);font-size:13.5px;overflow:hidden;text-overflow:ellipsis}
+
+.vime-ic{display:inline-block;width:1.2em;height:1.2em;vertical-align:-0.18em;object-fit:contain;border-radius:50%;flex-shrink:0}
+.tile i .vime-ic{width:44px;height:44px}
+.dialog.multi .tile i .vime-ic{width:24px;height:24px}
+.item .emoji .vime-ic{width:28px;height:28px}
+.gc-item .gc-emoji .vime-ic{width:22px;height:22px}
+.up-card-emoji .vime-ic{width:25px;height:25px}
+.balance .vime-ic{width:17px;height:17px}
+.historyrow .vime-ic,.odd-row .vime-ic{width:1.15em;height:1.15em;vertical-align:-0.18em}
+.ic{width:1.8em;height:1.8em;vertical-align:middle;border-radius:6px;object-fit:cover}
+
+.up-pick{margin:12px 0 2px}
+.up-pick-head{display:flex;justify-content:space-between;align-items:baseline;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;margin-bottom:7px;gap:10px}
+.up-pick-meta{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-weight:700;color:var(--muted);font-size:11px;white-space:nowrap}
+.up-clear{background:#292f4b;border:1px solid #424b70;border-radius:8px;padding:3px 8px;font-size:10.5px;color:#c9c4e8;text-transform:none;letter-spacing:0;font-weight:700}
+.up-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;max-height:186px;overflow:auto;padding:2px;border-radius:12px}
+.up-grid.targets{max-height:none;grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
+.up-grid .empty{grid-column:1/-1}
+.up-card{position:relative;background:var(--panel2);border:1px solid #ffffff12;border-radius:11px;padding:9px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--text);cursor:pointer;transition:.15s;font:inherit}
+.up-card.sel{border-color:#8b5cf6;background:#8b5cf622;box-shadow:0 0 0 2px #8b5cf644}
+.up-card .up-card-check{position:absolute;top:4px;right:5px;width:16px;height:16px;border-radius:50%;background:#8b5cf6;color:#fff;font-size:10px;font-weight:900;display:grid;place-items:center;opacity:0;transform:scale(.5);transition:.15s}
+.up-card.sel .up-card-check{opacity:1;transform:scale(1)}
+.up-card .up-card-emoji{font-size:22px;line-height:1.1;display:grid;place-items:center;height:26px}
+.up-card b{font-size:13.5px;font-variant-numeric:tabular-nums}
+.up-card small{font-size:10px;color:var(--muted);font-weight:700}
+.upgauge{position:relative;width:260px;max-width:100%;aspect-ratio:1;margin:14px auto 6px}
+.upgauge svg{display:block;width:100%;height:100%;overflow:visible}
+.gauge-track{fill:none;stroke:#241d36;stroke-width:18}
+.gauge-zone{fill:none;stroke:var(--zone-color,#2fbf71);stroke-width:18;stroke-linecap:round;stroke-dasharray:603.19;stroke-dashoffset:603.19;transform:rotate(-90deg);transform-origin:120px 120px;transform-box:view-box;transition:stroke-dashoffset .55s cubic-bezier(.22,1,.36,1),opacity .3s,stroke .3s;filter:drop-shadow(0 0 7px var(--zone-glow,#2fbf7199))}
+.gauge-pin{transform-origin:120px 120px;transform-box:view-box;transform:rotate(0deg)}
+.gauge-pin path{fill:url(#pinGrad);filter:drop-shadow(0 0 7px #ffc968aa)}
+.gauge-pin circle{fill:#fff8e1}
+.gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none;text-align:center;padding:0 34px}
+.gc-label{font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:#8b93b5;font-weight:800}
+.gc-item{display:flex;align-items:baseline;justify-content:center;gap:3px;font-weight:900;color:var(--text);line-height:1.05;min-height:26px}
+.gc-item b{font-size:23px;font-variant-numeric:tabular-nums}
+.gc-item small{font-size:11px;color:var(--muted);font-weight:700}
+.gc-target{font-size:10px;color:#a8f3ff;font-weight:800;min-height:13px}
+.gc-target:empty{display:none}
+.gc-chance{margin-top:5px;font-size:11px;font-weight:900;color:#49d7e8;background:#49d7e81a;border:1px solid #49d7e844;border-radius:99px;padding:3px 10px}
+.gc-chance.off{color:#8b93b5;background:#8b93b51a;border-color:#8b93b544}
+.gc-chance.low{color:#ff4d6d;background:#ff4d6d1a;border-color:#ff4d6d44}
+.gc-chance.mid{color:#ffb038;background:#ffb0381a;border-color:#ffb03844}
+.gc-chance.high{color:#34d399;background:#34d3991a;border-color:#34d39944}
+.gc-ratio{font-size:10.5px;color:#8b93b5;font-weight:700;min-height:14px}
+.gc-ratio:empty{display:none}
+.upgauge.spinning .gauge-zone{animation:zonepulse 1s ease-in-out infinite alternate}
+@keyframes zonepulse{from{filter:drop-shadow(0 0 7px var(--zone-glow,#2fbf7199))}to{filter:drop-shadow(0 0 16px var(--zone-glow,#2fbf7199))}}
+.upgauge.win .gauge-pin path{fill:#2fbf71}
+.upgauge.lose .gauge-pin path{fill:#ff4d6d}
+.particle{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:2;opacity:0;animation:particleFly .65s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes particleFly{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(.1);opacity:0}}
+#upbtn{margin-top:12px}
+#upbtn:disabled{opacity:.4}
+#upmsg{min-height:20px;margin-top:8px}
+
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.statgrid div{background:var(--panel2);border-radius:12px;padding:12px;color:var(--muted);font-size:11.5px}
+.statgrid b{display:block;color:var(--text);font-size:18px;margin-top:2px}
+#stats h3{font-size:14px;margin:14px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+
+#toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(var(--tabh) + var(--safe-bottom) + 16px);background:#232a45;border:1px solid #51417d;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;z-index:50;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 32px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:760px){
+  .cases{grid-template-columns:1fr}
+  .case{display:grid;grid-template-columns:112px 1fr;gap:0 14px;align-items:start}
+  .case-art{height:118px;grid-row:span 3;font-size:48px}
+  .case h3{margin-top:2px}
+  .case p{min-height:0}
+  .casefoot{margin-top:8px}
+  .odds-toggle,.odds-list{grid-column:2}
+  .items{grid-template-columns:1fr 1fr}
+  .upgauge{width:220px}
+}
+@media(max-width:430px){
+  .wrap{padding:0 13px}
+  .brand .brandtext{display:none}
+  .balance{font-size:12px;padding:6px 9px}
+  .items{grid-template-columns:1fr}
+}
+
+.support-box{
+  margin-top:20px;padding-top:16px;border-top:1px solid #ffffff12;
+  display:flex;justify-content:center;
+}
+.support-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;max-width:280px;
+  background:#1b2037;border:1px solid #51417d;border-radius:12px;
+  padding:12px 18px;color:#c4b5fd;text-decoration:none;
+  font-weight:800;font-size:14px;
+  transition:.15s;
+}
+.support-link:active{
+  transform:scale(.97);
+  background:#222844;
+  opacity:.9;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <div class="logo">◆</div>
+      <span class="brandtext">Vime<span class="gradient">Cases</span></span>
+    </div>
+    <div class="topright">
+      <button class="soundbtn" id="soundbtn" type="button" aria-label="Звук">🔊</button>
+      <div class="balance">
+        <b id="balance">100 000</b><span>CV</span>
+        <span class="bal-sep">·</span>
+        <span id="balIcon"></span><b id="vime">0</b>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="page" data-page="cases">
+   <section class="hero">
+    <h1>ТВОЯ УДАЧА.<br><span class="gradient">ТВОИ НАГРАДЫ.</span></h1>
+    <p style="font-size:13px;line-height:1.55;max-width:520px;opacity:.92">
+  VimeCases — независимый проект, не связанный с администрацией VimeWorld.<br>
+  Все выигранные призы выдаются исключительно владельцем сайта.
+</p>
+    <div class="stats">
+      <div class="stat"><b>4</b> вида кейсов</div>
+      <div class="stat"><b>100%</b> прозрачность сайта</div>
+      <div class="stat"><b>∞</b> эмоций</div>
+    </div>
+  </section>
+
+  <div class="sectionhead" id="cases">
+    <h2>🎁 Выбери свой кейс</h2>
+    <span>Открытие за casevime (CV), призы в vime</span>
+  </div>
+  <div class="feedhead">Лента последних выигрышей</div>
+  <div id="feed"></div>
+
+  <div class="qty">Открывать:
+    <button class="secondary on" data-n="1" type="button">×1</button>
+    <button class="secondary" data-n="2" type="button">×2</button>
+    <button class="secondary" data-n="5" type="button">×5</button>
+  </div>
+
+  <section class="cases">
+    <article class="case">
+      <div class="case-art"><img src="assets/starter-chest.jpg" alt="Стартовый сундук" onerror="this.replaceWith(document.createTextNode('📦'))"></div>
+      <h3>Стартовый</h3>
+      <p>12 вариантов выигрыша: от 10 до 1 000 vime.</p>
+      <div class="casefoot">
+        <span class="price">100 CV</span>
+        <button class="openbtn" onclick="openCase('starter')" type="button">Открыть</button>
+      </div>
+      <div class="odds-toggle"><button class="secondary odds-btn" onclick="toggleOdds('starterOdds')" type="button">▾ Шансы выпадения</button></div>
+      <div class="odds-list" id="starterOdds"></div>
+    </article>
+
+    <article class="case">
+      <div class="case-art"><img src="assets/advanced-chest.jpg" alt="Продвинутый золотой сундук" onerror="this.replaceWith(document.createTextNode('💎'))"></div>
+      <h3>Продвинутый</h3>
+      <p>12 вариантов выигрыша: от 50 до 3 000 vime.</p>
+      <div class="casefoot">
+        <span class="price">250 CV</span>
+        <button class="openbtn" onclick="openCase('walk')" type="button">Открыть</button>
+      </div>
+      <div class="odds-toggle"><button class="secondary odds-btn" onclick="toggleOdds('walkOdds')" type="button">▾ Шансы выпадения</button></div>
+      <div class="odds-list" id="walkOdds"></div>
+    </article>
+
+    <article class="case">
+      <div class="case-art"><img src="assets/all-or-nothing-chest.jpg" alt="Адский сундук" onerror="this.replaceWith(document.createTextNode('🔥'))"></div>
+      <h3>Всё или ничего</h3>
+      <p>6 вариантов выигрыша: от 1 до 10 000 vime. Джекпот — 0,5%.</p>
+      <div class="casefoot">
+        <span class="price">5 000 CV</span>
+        <button class="openbtn" onclick="openCase('allin')" type="button">Открыть</button>
+      </div>
+      <div class="odds-toggle"><button class="secondary odds-btn" onclick="toggleOdds('allinOdds')" type="button">▾ Шансы выпадения</button></div>
+      <div class="odds-list" id="allinOdds"></div>
+    </article>
+
+    <article class="case">
+      <div class="case-art"><img src="assets/nick-chest.jpg" alt="Кейс с никами" onerror="this.replaceWith(document.createTextNode('🏷️'))"></div>
+      <h3>Кейс с никами</h3>
+      <p>100, 150, 300, 500 vime или ник на русском (1%).</p>
+      <div class="casefoot">
+        <span class="price">250 CV</span>
+        <button class="openbtn" onclick="openCase('nick')" type="button">Открыть</button>
+      </div>
+      <div class="odds-toggle"><button class="secondary odds-btn" onclick="toggleOdds('nickOdds')" type="button">▾ Шансы выпадения</button></div>
+      <div class="odds-list" id="nickOdds"></div>
+    </article>
+  </section>
+
+  <section class="lower">
+    <div class="panel" id="history">
+      <h2>📜 Последние открытия</h2>
+      <div id="historylist"><div class="empty">Здесь появится история твоих открытий.</div></div>
+    </div>
+  </section>
+</div>
+
+<div class="page" data-page="inventory" hidden>
+  <div class="panel" style="margin:26px 0 40px">
+    <h2>🎒 Инвентарь</h2>
+    <button class="primary" id="sellall" onclick="sellAll()" hidden style="margin-bottom:12px" type="button"></button>
+    <div class="items" id="items"><div class="empty">Пока пусто. Открой первый кейс!</div></div>
+  </div>
+</div>
+
+<div class="page" data-page="upgrade" hidden>
+  <div class="panel" style="margin:26px 0 40px">
+    <h2>⚡ Апгрейд</h2>
+    <p class="sub">Выбери один или несколько призов из инвентаря и цель апгрейда. При неудаче выбранные призы сгорают.</p>
+
+    <div class="up-pick">
+      <div class="up-pick-head">
+        <span>Твой приз</span>
+        <span class="up-pick-meta">
+          <span id="upsummary">ничего не выбрано</span>
+          <button type="button" class="up-clear" id="upclear" onclick="clearFrom()" hidden>Очистить</button>
+        </span>
+      </div>
+      <div class="up-grid" id="upfromgrid"></div>
+    </div>
+
+    <div class="up-pick">
+      <div class="up-pick-head"><span>Хочу получить</span><span>vime</span></div>
+      <div class="up-grid targets" id="uptogrid"></div>
+      <input id="upto" type="number" min="1" max="1000000000" step="1" inputmode="numeric" placeholder="или впиши своё значение, vime" oninput="onUpInput()">
+    </div>
+
+    <div class="upgauge" id="upgauge">
+      <svg viewBox="0 0 240 240" aria-hidden="true">
+        <defs>
+          <linearGradient id="pinGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffe08a"/><stop offset="100%" stop-color="#ffb038"/>
+          </linearGradient>
+          <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#8b5cf6" stop-opacity=".22"/>
+            <stop offset="70%" stop-color="#8b5cf6" stop-opacity=".06"/>
+            <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="120" cy="120" r="87" fill="url(#centerGlow)"></circle>
+        <circle class="gauge-track" cx="120" cy="120" r="96"></circle>
+        <circle class="gauge-zone" id="upzone" cx="120" cy="120" r="96"></circle>
+        <g class="gauge-pin" id="uppin">
+          <path d="M120 34 L107 3 L120 10 L133 3 Z"></path>
+          <circle cx="120" cy="34" r="3.2"></circle>
+        </g>
+      </svg>
+      <div class="gauge-center">
+        <div class="gc-label">Твой приз</div>
+        <div class="gc-item" id="upitem"><span class="gc-empty">—</span></div>
+        <div class="gc-target" id="uptarget"></div>
+        <div class="gc-chance off" id="upchance">Шанс —</div>
+        <div class="gc-ratio" id="upratio"></div>
+      </div>
+    </div>
+
+    <div id="upmsg" class="sub"></div>
+    <button class="primary" id="upbtn" onclick="upgrade()" type="button">Апгрейд</button>
+  </div>
+</div>
+
+<div class="page" data-page="profile" hidden>
+  <section class="panel" style="margin:26px 0 40px">
+    <h2>👤 Профиль</h2>
+    <div id="stats"></div>
+    <button class="primary" onclick="openWithdraw()" style="margin:14px 0 0 0" type="button">Вывести vime</button>
+
+    <div class="support-box">
+      <a class="support-link" href="https://t.me/VimeCasesTP_bot" target="_blank">
+        🛠 Тех. поддержка
+      </a>
+    </div>
+  </section>
+</div>
+
+<p class="notice" style="color:#a8f3ff;font-weight:700">С любовью © Тюлень</p>
+</main>
+
+<footer>
+  <span>Наш канал в telegram: <a href="https://t.me/VimeCases" target="_blank">VimeCases</a></span>
+</footer>
+
+<nav class="tabbar" id="tabbar">
+  <button class="tab on" data-tab="cases" type="button"><span class="tab-ic">🎁</span>Кейсы</button>
+  <button class="tab" data-tab="inventory" type="button"><span class="tab-ic">🎒</span>Инвентарь</button>
+  <button class="tab" data-tab="upgrade" type="button"><span class="tab-ic">⚡</span>Апгрейд</button>
+  <button class="tab" data-tab="profile" type="button"><span class="tab-ic">👤</span>Профиль</button>
+</nav>
+
+<div class="modal" id="modal">
+  <div class="dialog" id="caseDialog">
+    <div class="eyebrow">✦ VIMECASES DROP</div>
+    <h2 id="modalTitle">Открываем кейс...</h2>
+    <div id="rolls"></div>
+    <div id="result"><div class="sub">Сундук уже почти открыт…</div></div>
+    <div class="modalactions">
+      <button class="secondary" id="closeBtn" onclick="closeModal()" type="button">Закрыть</button>
+      <button class="primary" id="skip" style="display:none" onclick="skipSpin()" type="button">Пропустить</button>
+      <button class="primary" id="again" style="display:none" onclick="closeModal()" type="button">Продолжить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="wdmodal">
+  <div class="dialog">
+    <h2>Вывод vime</h2>
+    <p class="sub">Укажи ник, на который владелец сайта выдаст приз.</p>
+    <form id="wdform" novalidate onsubmit="withdraw(event)">
+      <label class="lbl" for="nick">Твой ник</label>
+      <input id="nick" maxlength="16" autocomplete="off">
+      <div id="wdmsg" class="sub"></div>
+      <div class="modalactions">
+        <button type="button" class="secondary" onclick="closeWithdraw()">Закрыть</button>
+        <button class="primary" type="submit">Вывести</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ===== TELEGRAM ===== */
+const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+const IS_TG = !!(tg && tg.initData && tg.initData.length > 0);
+
+const Haptics = {
+  impact(t){ try{ tg.HapticFeedback.impactOccurred(t || 'light'); }catch(e){} },
+  notify(t){ try{ tg.HapticFeedback.notificationOccurred(t || 'success'); }catch(e){} },
+  select(){ try{ tg.HapticFeedback.selectionChanged(); }catch(e){} }
+};
+
+function applyInsets(){
+  if(!tg) return;
+  try{
+    const sa = tg.safeAreaInset || {};
+    const cs = tg.contentSafeAreaInset || {};
+    const r = document.documentElement.style;
+    r.setProperty('--safe-top', ((sa.top||0)+(cs.top||0))+'px');
+    r.setProperty('--safe-bottom', ((sa.bottom||0)+(cs.bottom||0))+'px');
+    r.setProperty('--vh', (tg.viewportStableHeight || window.innerHeight)+'px');
+  }catch(e){}
+}
+
+function initTelegram(){
+  if(!tg) return;
+  try{
+    tg.ready();
+    if(tg.expand) tg.expand();
+    if(tg.setHeaderColor) tg.setHeaderColor('#0b0d18');
+    if(tg.setBackgroundColor) tg.setBackgroundColor('#0b0d18');
+    if(tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+    if(tg.onEvent){
+      tg.onEvent('viewportChanged', applyInsets);
+      tg.onEvent('themeChanged', applyInsets);
+    }
+    if(tg.BackButton){
+      tg.BackButton.onClick(function(){ if(currentPage !== 'cases') go('cases'); });
+      tg.BackButton.hide();
+    }
+  }catch(e){}
+  applyInsets();
+}
+
+/* ===== CLOUD STORAGE ===== */
+const K_PROFILE = 'vc_v2_profile';
+const K_INV = 'vc_v2_inv';
+
+function withTimeout(p, ms){
+  ms = ms || 3000;
+  return Promise.race([p, new Promise(function(res){ setTimeout(function(){ res(null); }, ms); })]);
+}
+const CS = {
+  get: function(k){
+    return new Promise(function(res){
+      if(!tg || !tg.CloudStorage) return res(null);
+      try{ tg.CloudStorage.getItem(k, function(err, v){ res((err || !v) ? null : v); }); }
+      catch(e){ res(null); }
+    });
+  },
+  set: function(k, v){
+    return new Promise(function(res){
+      if(!tg || !tg.CloudStorage) return res(false);
+      try{ tg.CloudStorage.setItem(k, v, function(err, ok){ res(!err); }); }
+      catch(e){ res(false); }
+    });
+  }
+};
+function localGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function localSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+
+/* ===== VIME ICON ===== */
+const VIME_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="45%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient><radialGradient id="vsh" cx="35%" cy="25%" r="70%"><stop offset="0%" stop-color="#ffffff" stop-opacity=".55"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="32" r="29" fill="#0f172a"/><circle cx="32" cy="32" r="27" fill="url(#vg)" stroke="#93c5fd" stroke-width="2"/><circle cx="32" cy="32" r="26" fill="url(#vsh)"/><path d="M10 26 A24 24 0 0 1 26 9" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="3.5" stroke-linecap="round"/><path d="M17 18 H26 L32 36 L38 18 H47 L37.5 47 H26.5 Z" fill="#ffffff" filter="drop-shadow(0 2px 0 #1e3a8a)"/></svg>`;
+const VIME_ICON = `<img class="vime-ic" src="data:image/svg+xml;utf8,${encodeURIComponent(VIME_SVG)}" alt="vime">`;
+const vi = function(){ return VIME_ICON; };
+
+/* ===== DATA ===== */
+let balance = 100000;
+let inventory = [];
+let history = [];
+let stats = emptyStats();
+let soundOn = true;
+
+function emptyStats(){ return { opened:0, spent:0, won:0, best:0, byCase:{}, drops:{} }; }
+
+const cases = {
+  starter: { name:'Стартовый кейс', cost:100, rewards:[
+    [vi(),'10 vime','currency',10,20],[vi(),'25 vime','currency',25,17],
+    [vi(),'50 vime','currency',50,14],[vi(),'100 vime','currency',100,12],
+    [vi(),'150 vime','currency',150,10],[vi(),'200 vime','currency',200,8],
+    [vi(),'250 vime','currency',250,6],[vi(),'300 vime','currency',300,5],
+    [vi(),'400 vime','currency',400,3.5],[vi(),'500 vime','currency',500,2],
+    [vi(),'750 vime','currency',750,1.5],[vi(),'1 000 vime','currency',1000,1]
+  ]},
+  walk: { name:'Продвинутый кейс', cost:250, rewards:[
+    [vi(),'50 vime','currency',50,20],[vi(),'100 vime','currency',100,17],
+    [vi(),'150 vime','currency',150,14],[vi(),'200 vime','currency',200,12],
+    [vi(),'250 vime','currency',250,10],[vi(),'300 vime','currency',300,8],
+    [vi(),'350 vime','currency',350,6],[vi(),'500 vime','currency',500,5],
+    [vi(),'750 vime','currency',750,3.5],[vi(),'1 000 vime','currency',1000,2],
+    [vi(),'1 500 vime','currency',1500,1.5],[vi(),'3 000 vime','currency',3000,1]
+  ]},
+  allin: { name:'Кейс «Всё или ничего»', cost:5000, rewards:[
+    [vi(),'1 vime','currency',1,40],[vi(),'10 vime','currency',10,25],
+    [vi(),'25 vime','currency',25,18],[vi(),'50 vime','currency',50,10],
+    [vi(),'100 vime','currency',100,6.5],[vi(),'10 000 vime','currency',10000,0.5]
+  ]},
+  nick: { name:'Кейс с никами', cost:250, rewards:[
+    [vi(),'100 vime','currency',100,40],[vi(),'150 vime','currency',150,30],
+    [vi(),'300 vime','currency',300,19],[vi(),'500 vime','currency',500,10],
+    ['<img class="ic" src="assets/nick-tag.png" alt="🏷️">','Ник на русском','nick',0,1]
+  ]}
+};
+
+const RAR = [['Обычный','#8b93b5'],['Редкий','#49a7ff'],['Эпический','#c084fc'],['Легендарный','#ffc968'],['Мифический','#ff4d6d']];
+for(const k in cases) cases[k].rewards.forEach(function(r,i){ r[5] = i<3?0 : i<6?1 : i<10?2 : i<11?3 : 4; });
+cases.allin.rewards[5][5] = 4;
+[0,0,1,1,4].forEach(function(v,i){ cases.nick.rewards[i][5] = v; });
+
+const RAR_MULT = [1.35,1.25,1,0.6,0.4];
+for(const k in cases){
+  const c = cases[k];
+  const raw = c.rewards.map(function(r){ return r[4] * RAR_MULT[r[5]]; });
+  const sum = raw.reduce(function(a,b){ return a+b; }, 0);
+  c.rewards.forEach(function(r,i){ r[6] = raw[i]/sum*100; });
+}
+
+const NICK_ICON = cases.nick.rewards[4][0];
+const SHORT = { starter:'s', walk:'w', allin:'a', nick:'n' };
+const LONG = { s:'starter', w:'walk', a:'allin', n:'nick' };
+
+/* ===== HELPERS ===== */
+function color(r){ return RAR[r[5]][1]; }
+function fmt(n){ return Number(n).toLocaleString('ru-RU'); }
+function total(){ return inventory.reduce(function(a,x){ return a + (x[3]||0); }, 0); }
+
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+}
+
+/* ===== AUDIO ===== */
+let audioCtx = null, lastTickTime = 0;
+function getAudio(){
+  if(!soundOn) return null;
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e){ return null; }
+  }
+  if(audioCtx.state === 'suspended') audioCtx.resume().catch(function(){});
+  return audioCtx;
+}
+function playTick(){
+  if(!soundOn) return;
+  const now = performance.now();
+  if(now - lastTickTime < 45) return;
+  lastTickTime = now;
+  const ctx = getAudio(); if(!ctx) return;
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator(), gain = ctx.createGain();
+  osc.type = 'square';
+  osc.frequency.setValueAtTime(1900, t);
+  osc.frequency.exponentialRampToValueAtTime(1100, t + .025);
+  gain.gain.setValueAtTime(.0001, t);
+  gain.gain.linearRampToValueAtTime(.055, t + .002);
+  gain.gain.exponentialRampToValueAtTime(.0001, t + .05);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t); osc.stop(t + .06);
+}
+function playResult(ok){
+  if(!soundOn) return;
+  const ctx = getAudio(); if(!ctx) return;
+  const t = ctx.currentTime;
+  const notes = ok ? [523,659,784,1047] : [400,300,200];
+  notes.forEach(function(f,i){
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = ok ? 'sine' : 'sawtooth';
+    osc.frequency.value = f;
+    const s = t + i * (ok ? .07 : .1);
+    gain.gain.setValueAtTime(.0001, s);
+    gain.gain.exponentialRampToValueAtTime(.09, s + .012);
+    gain.gain.exponentialRampToValueAtTime(.0001, s + (ok ? .28 : .36));
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(s); osc.stop(s + (ok ? .32 : .4));
+  });
+}
+
+/* ===== ROUTING ===== */
+const PAGES = ['cases','inventory','upgrade','profile'];
+let currentPage = 'cases';
+
+function go(page){
+  if(PAGES.indexOf(page) === -1) page = 'cases';
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(function(el){ el.hidden = (el.dataset.page !== page); });
+  document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === page); });
+  if(tg && tg.BackButton){
+    try{ page === 'cases' ? tg.BackButton.hide() : tg.BackButton.show(); }catch(e){}
+  }
+  window.scrollTo(0,0);
+  Haptics.select();
+}
+
+/* ===== PACK / UNPACK ===== */
+function packItem(x){
+  if(x && x.__p) return x.__p;
+  if(x && typeof x[3] === 'number') return ['v', x[3]];
+  return ['v', 0];
+}
+function makeItem(p){
+  if(!Array.isArray(p)) return null;
+  if(p[0] === 'v'){
+    const v = +p[1] || 0;
+    if(!v) return null;
+    const it = [VIME_ICON, fmt(v) + ' vime', 'currency', v];
+    it.__p = ['v', v];
+    return it;
+  }
+  const key = LONG[p[0]];
+  if(key && cases[key]){
+    const idx = +p[1];
+    const r = cases[key].rewards[idx];
+    if(r){
+      const it = r.slice();
+      it.__p = [p[0], idx];
+      return it;
+    }
+  }
+  return null;
+}
+
+/* ===== SAVE / LOAD ===== */
+let saveTimer = null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(doSave, 300);
+}
+function doSave(){
+  const profile = JSON.stringify({ b: balance, s: stats, h: history.slice(0,12), snd: soundOn ? 1 : 0 });
+  const inv = JSON.stringify(inventory.map(packItem));
+  localSet(K_PROFILE, profile);
+  localSet(K_INV, inv);
+  if(tg){ CS.set(K_PROFILE, profile); CS.set(K_INV, inv); }
+}
+
+async function loadProfile(){
+  let profile = await withTimeout(CS.get(K_PROFILE));
+  let inv = await withTimeout(CS.get(K_INV));
+  if(!profile) profile = localGet(K_PROFILE);
+  if(!inv) inv = localGet(K_INV);
+  if(!profile) return;
+  try{
+    const d = JSON.parse(profile);
+    if(typeof d.b === 'number') balance = d.b;
+    if(d.s) stats = Object.assign(emptyStats(), d.s);
+    if(Array.isArray(d.h)) history = d.h;
+    if(typeof d.snd !== 'undefined') soundOn = !!d.snd;
+  }catch(e){}
+  try{
+    const arr = inv ? JSON.parse(inv) : [];
+    if(Array.isArray(arr)) inventory = arr.map(makeItem).filter(Boolean);
+  }catch(e){}
+  history = history.map(function(x){
+    if(Array.isArray(x) && typeof x[2] === 'string' && (x[2] === 'currency' || x[2] === 'nick')) return x;
+    if(Array.isArray(x) && x.length >= 3){
+      return [String(x[1]), String(x[2]), String(x[1]).indexOf('Ник') >= 0 ? 'nick' : 'currency'];
+    }
+    return null;
+  }).filter(Boolean);
+}
+
+/* ===== RENDER ODDS ===== */
+function renderOdds(id, key){
+  const list = document.getElementById(id);
+  if(!list) return;
+  const rewards = cases[key].rewards;
+  list.innerHTML = '<div class="odds-caption">Шанс выпадения каждой награды</div>' +
+    rewards.map(function(r){
+      return '<div class="odd-row"><span style="color:' + color(r) + '">' + r[0] + ' ' + r[1] +
+             ' (' + RAR[r[5]][0].toLowerCase() + ')</span><span>' +
+             String(r[4]).replace('.', ',') + '%</span></div>';
+    }).join('') +
+    '<div class="odds-caption">Итого: ' + fmt(rewards.reduce(function(s,r){ return s+r[4]; }, 0)) + '%</div>';
+}
+function toggleOdds(id){
+  const el = document.getElementById(id);
+  if(el) el.classList.toggle('show');
+  Haptics.select();
+}
+
+/* ===== UPDATE UI ===== */
+function update(){
+  renderStats();
+  renderUp();
+  document.getElementById('vime').textContent = fmt(total());
+  document.getElementById('balance').textContent = fmt(balance);
+
+  const sa = document.getElementById('sellall');
+  sa.hidden = !total();
+  sa.textContent = 'Продать всё за ' + fmt(total()) + ' CV';
+
+  const el = document.getElementById('items');
+  el.innerHTML = inventory.length
+    ? inventory.map(function(x,i){
+        return '<div class="item"><div class="emoji">' + x[0] + '</div><div><b>' + x[1] + '</b>' +
+               '<small>' + (x[2] === 'currency' ? 'Виртуальная валюта' : 'Персонализация') + '</small></div>' +
+               (x[3] ? '<button class="secondary" onclick="sell(' + i + ')" type="button" style="margin-left:auto;padding:6px 10px;font-size:12px">Продать</button>' : '') +
+               '</div>';
+      }).join('')
+    : '<div class="empty">Пока пусто. Открой первый кейс!</div>';
+
+  const hl = document.getElementById('historylist');
+  hl.innerHTML = history.length
+    ? history.slice(0, 6).map(function(x){
+        return '<div class="historyrow"><span>' + (x[2] === 'nick' ? NICK_ICON : VIME_ICON) + ' ' + x[0] +
+               '</span><span>' + x[1] + '</span></div>';
+      }).join('')
+    : '<div class="empty">Здесь появится история твоих открытий.</div>';
+}
+
+function renderStats(){
+  const box = function(t,v){ return '<div>' + t + '<b>' + v + '</b></div>'; };
+  const row = function(a,b){ return '<div class="historyrow"><span>' + a + '</span><span>' + b + '</span></div>'; };
+  const drops = Object.entries(stats.drops || {}).sort(function(a,b){ return +a[0] - +b[0]; });
+
+  document.getElementById('stats').innerHTML =
+    '<h3>Выигрыши</h3><div class="statgrid">' +
+      box('Всего выиграно vime', fmt(stats.won)) +
+      box('Лучший дроп', fmt(stats.best)) +
+    '</div>' +
+    (drops.length
+      ? drops.map(function(d){ return row(fmt(+d[0]) + ' vime', '× ' + d[1]); }).join('')
+      : '<div class="empty">Открой кейс, и здесь появятся выпавшие награды.</div>') +
+    '<h3>Открытия</h3><div class="statgrid">' +
+      box('Всего кейсов', fmt(stats.opened)) +
+      Object.keys(cases).map(function(k){ return box(cases[k].name, fmt(stats.byCase[k] || 0)); }).join('') +
+    '</div>';
+}
+
+/* ===== CASE OPEN ===== */
+let spinning = false;
+let anims = [];
+
+function pick(pool){
+  let roll = Math.random() * 100, acc = 0;
+  for(const r of pool){
+    acc += (r[6] !== undefined ? r[6] : r[4]);
+    if(roll < acc) return r;
+  }
+  return pool[pool.length - 1];
+}
+
+let qty = 1;
+document.querySelectorAll('.qty button').forEach(function(b){
+  b.onclick = function(){
+    qty = +b.dataset.n;
+    document.querySelectorAll('.qty button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    Haptics.select();
+  };
+});
+
+function skipSpin(){
+  anims.forEach(function(a){ try{ a.finish(); }catch(e){} });
+}
+
+function openCase(key){
+  if(spinning) return;
+  const c = cases[key], n = qty, cost = c.cost * n;
+  if(balance < cost){ toast('Не хватает CV!'); Haptics.notify('error'); return; }
+
+  Haptics.impact('medium');
+  spinning = true;
+  balance -= cost;
+  update();
+
+  const $ = function(id){ return document.getElementById(id); };
+  const WIN = 45;
+  const wins = Array.from({ length: n }, function(){ return pick(c.rewards); });
+
+  $('modalTitle').textContent = c.name + (n > 1 ? ' ×' + n : '');
+  $('result').innerHTML = '<div class="sub">Крутим…</div>';
+  $('again').style.display = 'none';
+  $('closeBtn').disabled = true;
+  $('skip').style.display = 'inline-block';
+  $('rolls').innerHTML = new Array(n).fill('<div class="roll"><div class="track"></div></div>').join('');
+  $('caseDialog').classList.toggle('multi', n > 1);
+  $('modal').classList.add('show');
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const time = reduced ? 1600 : 4800;
+
+  anims = wins.map(function(win, k){
+    const roll = $('rolls').children[k];
+    const track = roll.firstChild;
+    track.innerHTML = Array.from({ length: 50 }, function(_, i){
+      return i === WIN ? win : pick(c.rewards);
+    }).map(function(r){
+      return '<div class="tile" style="--c:' + color(r) + '"><i>' + r[0] + '</i>' + r[1] + '</div>';
+    }).join('');
+
+    const el = track.children[WIN];
+    const end = -(el.offsetLeft - track.offsetLeft + el.offsetWidth/2 - roll.clientWidth/2 + (Math.random()-.5)*el.offsetWidth*.7);
+    return track.animate(
+      [{ transform:'translateX(0)' }, { transform:'translateX(' + end + 'px)' }],
+      { duration: time, easing:'cubic-bezier(.12,.7,.1,1)', fill:'forwards' }
+    );
+  });
+
+  Promise.all(anims.map(function(a){ return a.finished; })).then(function(){
+    let sum = 0;
+    const t = new Date().toLocaleTimeString('ru-RU', { hour:'2-digit', minute:'2-digit' });
+
+    wins.forEach(function(w, k){
+      const tile = $('rolls').children[k].firstChild.children[WIN];
+      if(tile) tile.classList.add('hit');
+      const idx = c.rewards.indexOf(w);
+      const it = w.slice();
+      it.__p = [SHORT[key], idx];
+      inventory.unshift(it);
+      if(w[2] === 'currency'){
+        sum += w[3];
+        stats.won += w[3];
+        stats.best = Math.max(stats.best, w[3]);
+        stats.drops[w[3]] = (stats.drops[w[3]] || 0) + 1;
+      }
+      history.unshift([w[1], t, w[2]]);
+      if(w[5] >= 3) addDrop(key, w, 'Ты');
+    });
+
+    const gotNick = wins.some(function(w){ return w[2] === 'nick'; });
+    $('result').innerHTML =
+      '<div class="win">Ты получил: ' +
+      (n > 1 ? fmt(sum) + ' vime' + (gotNick ? ' и ник на русском' : '') : wins[0][1]) +
+      '!</div><div class="sub">Награды добавлены в инвентарь.</div>';
+
+    $('skip').style.display = 'none';
+    $('again').style.display = 'inline-block';
+    $('closeBtn').disabled = false;
+
+    stats.opened += n;
+    stats.spent += cost;
+    stats.byCase[key] = (stats.byCase[key] || 0) + n;
+
+    spinning = false;
+    update();
+    save();
+    Haptics.notify('success');
+  });
+}
+
+function closeModal(){
+  document.getElementById('modal').classList.remove('show');
+}
+
+/* ===== SELL ===== */
+function sell(i){
+  if(spinning) return;
+  balance += inventory[i][3];
+  inventory.splice(i, 1);
+  Haptics.impact('light');
+  save();
+  update();
+}
+function sellAll(){
+  if(spinning) return;
+  balance += total();
+  inventory = inventory.filter(function(x){ return !x[3]; });
+  Haptics.notify('success');
+  save();
+  update();
+}
+
+/* ===== WITHDRAW ===== */
+function openWithdraw(){
+  document.getElementById('wdmsg').textContent = '';
+  document.getElementById('wdmodal').classList.add('show');
+}
+function closeWithdraw(){
+  document.getElementById('wdmodal').classList.remove('show');
+}
+function withdraw(e){
+  if(e && e.preventDefault) e.preventDefault();
+  var nickEl = document.getElementById('nick');
+  var nick = nickEl ? nickEl.value.trim() : '';
+  var msg = document.getElementById('wdmsg');
+  if(!msg) return;
+  if(nick.length < 3 || nick.length > 16 || !/^[A-Za-zА-Яа-яЁё0-9_]+$/.test(nick)){
+    msg.textContent = 'Введи корректный ник (3–16 символов: буквы, цифры, _).';
+    return;
+  }
+  if(!total()){
+    msg.textContent = 'В инвентаре нет vime для вывода.';
+    return;
+  }
+  msg.textContent = 'Заявка для ' + nick + ' на ' + fmt(total()) + ' vime оформлена. Призы остались в инвентаре.';
+  Haptics.impact('light');
+}
+
+/* ===== UPGRADE ===== */
+let upFromSet = new Set();
+const UP_MAX = 1e9;
+let upAnim = null;
+
+function fromArr(){ return inventory.filter(function(x){ return upFromSet.has(x) && x[3] > 0; }); }
+function fromSum(){ return fromArr().reduce(function(a,x){ return a + x[3]; }, 0); }
+function upTarget(){
+  const v = +document.getElementById('upto').value;
+  return Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
+}
+function upGauge(){ return document.getElementById('upgauge'); }
+function chance(){
+  const s = fromSum(), t = upTarget();
+  return (s && t > s && t <= UP_MAX) ? Math.min(95, s/t*95) : 0;
+}
+function zoneStyle(c){
+  if(c >= 50) return ['#34d399','#34d39999'];
+  if(c >= 20) return ['#ffb038','#ffb03899'];
+  return ['#ff4d6d','#ff4d6d99'];
+}
+function oneIn(c){
+  if(!c) return '';
+  const n = 100/c;
+  const s = n < 2 ? n.toFixed(1).replace('.', ',') : Math.round(n).toLocaleString('ru-RU');
+  return '≈ 1 к ' + s;
+}
+function plural(n){ return n === 1 ? 'предмет' : (n < 5 ? 'предмета' : 'предметов'); }
+
+let tickRaf = null, lastTickIdx = 0, lastTickAngle = 0, unwrappedAngle = 0;
+function startTicks(){
+  stopTicks();
+  lastTickIdx = 0; lastTickAngle = 0; unwrappedAngle = 0;
+  const pin = document.getElementById('uppin');
+  const TICK_DEG = 30;
+  function loop(){
+    if(!spinning){ tickRaf = null; return; }
+    const m = getComputedStyle(pin).transform;
+    if(m && m !== 'none'){
+      const mt = m.match(/matrix\(([^)]+)\)/);
+      if(mt){
+        const p = mt[1].split(',');
+        const a = parseFloat(p[0]), b = parseFloat(p[1]);
+        let ang = Math.atan2(b, a) * 180 / Math.PI;
+        let d = ang - lastTickAngle;
+        while(d > 180) d -= 360;
+        while(d < -180) d += 360;
+        unwrappedAngle += d;
+        lastTickAngle = ang;
+        const idx = Math.floor(unwrappedAngle / TICK_DEG);
+        if(idx !== lastTickIdx && idx > 0){
+          lastTickIdx = idx;
+          playTick();
+        }
+      }
+    }
+    tickRaf = requestAnimationFrame(loop);
+  }
+  tickRaf = requestAnimationFrame(loop);
+}
+function stopTicks(){ if(tickRaf){ cancelAnimationFrame(tickRaf); tickRaf = null; } }
+
+function burst(ok){
+  const g = upGauge();
+  const colors = ok ? ['#34d399','#49d7e8','#ffc968'] : ['#ff4d6d','#8b5cf6'];
+  for(let i = 0; i < 14; i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const ang = (i/14)*Math.PI*2 + Math.random()*.4;
+    const dist = 90 + Math.random()*50;
+    p.style.setProperty('--dx', (Math.cos(ang)*dist).toFixed(1)+'px');
+    p.style.setProperty('--dy', (Math.sin(ang)*dist).toFixed(1)+'px');
+    const col = colors[i % colors.length];
+    p.style.background = col;
+    p.style.boxShadow = '0 0 10px ' + col;
+    g.appendChild(p);
+    setTimeout(function(){ p.remove(); }, 800);
+  }
+}
+
+function toggleFrom(i){
+  if(spinning) return;
+  const x = inventory[i];
+  if(!x || !x[3]) return;
+  if(upFromSet.has(x)) upFromSet.delete(x); else upFromSet.add(x);
+  upGauge().classList.remove('win','lose');
+  if(upTarget() <= fromSum()) document.getElementById('upto').value = '';
+  Haptics.select();
+  renderUp();
+}
+function clearFrom(){
+  if(spinning) return;
+  upFromSet.clear();
+  upGauge().classList.remove('win','lose');
+  Haptics.select();
+  renderUp();
+}
+function selectTo(t){
+  if(spinning) return;
+  if(!Number.isFinite(t) || t <= 0 || t > UP_MAX) return;
+  document.getElementById('upto').value = Math.floor(t);
+  upGauge().classList.remove('win','lose');
+  Haptics.select();
+  showChance();
+}
+
+function renderTargets(){
+  const v = fromSum();
+  const grid = document.getElementById('uptogrid');
+  if(!v){ grid.innerHTML = '<div class="empty">Сначала выбери призы.</div>'; return; }
+  const mults = [2,3,5,10].map(function(m){ return v*m; });
+  const rounds = [100,250,500,1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000,2500000,5000000,10000000];
+  const list = Array.from(new Set(mults.concat(rounds).filter(function(t){ return t > v && t <= UP_MAX; }))).sort(function(a,b){ return a-b; }).slice(0,12);
+  const cur = upTarget();
+  if(cur > v && cur <= UP_MAX && list.indexOf(cur) === -1) list.push(cur);
+
+  grid.innerHTML = list.map(function(t){
+    return '<button type="button" class="up-card target' + (t === cur ? ' sel' : '') + '" onclick="selectTo(' + t + ')">' +
+           '<b>' + fmt(t) + '</b><small>vime</small></button>';
+  }).join('');
+}
+
+function renderUp(clear){
+  if(clear) upGauge().classList.remove('win','lose');
+  upFromSet = new Set(Array.from(upFromSet).filter(function(x){ return inventory.indexOf(x) !== -1 && x[3] > 0; }));
+  const items = inventory.map(function(x,i){ return { x:x, i:i }; }).filter(function(o){ return o.x[3] > 0; });
+  const sum = fromSum(), cnt = fromArr().length;
+
+  const grid = document.getElementById('upfromgrid');
+  grid.innerHTML = items.length
+    ? items.map(function(o){
+        const sel = upFromSet.has(o.x);
+        return '<button type="button" class="up-card' + (sel ? ' sel' : '') + '" onclick="toggleFrom(' + o.i + ')">' +
+               '<span class="up-card-check">✓</span><span class="up-card-emoji">' + o.x[0] + '</span>' +
+               '<b>' + fmt(o.x[3]) + '</b><small>vime</small></button>';
+      }).join('')
+    : '<div class="empty">В инвентаре нет vime. Открой кейс — и приз появится здесь.</div>';
+
+  const sumEl = document.getElementById('upsummary'), clr = document.getElementById('upclear');
+  if(sumEl) sumEl.textContent = cnt ? (cnt + ' ' + plural(cnt) + ' · ' + fmt(sum) + ' vime') : 'ничего не выбрано';
+  if(clr) clr.hidden = !cnt;
+  showChance();
+}
+
+function onUpInput(){
+  if(spinning) return;
+  upGauge().classList.remove('win','lose');
+  showChance();
+}
+
+function showChance(){
+  const sum = fromSum(), cnt = fromArr().length, t = upTarget(), c = chance(), C = 603.19;
+  const z = document.getElementById('upzone');
+  const item = document.getElementById('upitem');
+  const tgt = document.getElementById('uptarget');
+  const ch = document.getElementById('upchance');
+  const ratio = document.getElementById('upratio');
+  const gauge = upGauge();
+
+  z.style.strokeDashoffset = C * (1 - c/100);
+  z.style.opacity = c ? 1 : 0;
+
+  if(c){
+    const zs = zoneStyle(c);
+    gauge.style.setProperty('--zone-color', zs[0]);
+    gauge.style.setProperty('--zone-glow', zs[1]);
+    const pct = c >= 0.01 ? c.toFixed(2).replace('.', ',') : '<0,01';
+    ch.textContent = 'Шанс ' + pct + '%';
+    ch.classList.remove('off','low','mid','high');
+    ch.classList.add(c >= 50 ? 'high' : c >= 20 ? 'mid' : 'low');
+    ratio.textContent = oneIn(c);
+  } else {
+    ch.textContent = 'Шанс —';
+    ch.classList.remove('low','mid','high');
+    ch.classList.add('off');
+    ratio.textContent = '';
+  }
+
+  item.innerHTML = sum
+    ? '<span class="gc-emoji">' + VIME_ICON + '</span><b>' + fmt(sum) + '</b><small>vime' + (cnt > 1 ? ' · ' + cnt + ' шт' : '') + '</small>'
+    : '<span class="gc-empty">—</span>';
+
+  tgt.textContent = t > 0 ? '→ ' + fmt(t) + ' vime' : '';
+  renderTargets();
+
+  const btn = document.getElementById('upbtn');
+  if(btn) btn.disabled = !c;
+
+  let msg = '';
+  if(!sum) msg = 'Выбери один или несколько призов из инвентаря.';
+  else if(!t || t <= 0) msg = 'Выбери цель или впиши количество vime.';
+  else if(t > UP_MAX) msg = 'Слишком большое число (макс. 1 000 000 000 vime).';
+  else if(t <= sum) msg = 'Цель должна быть больше суммы выбранных призов (' + fmt(sum) + ' vime).';
+  document.getElementById('upmsg').textContent = msg;
+}
+
+function finishUpgrade(ok, t, c){
+  spinning = false;
+  stopTicks();
+  const gauge = upGauge();
+  const msg = document.getElementById('upmsg');
+  const toInp = document.getElementById('upto');
+  const gFrom = document.getElementById('upfromgrid');
+  const gTo = document.getElementById('uptogrid');
+  gauge.classList.remove('spinning');
+  gauge.classList.add(ok ? 'win' : 'lose');
+  toInp.disabled = false;
+  [gFrom, gTo].forEach(function(el){ el.style.pointerEvents = ''; el.style.opacity = ''; });
+  if(ok) toInp.value = '';
+  playResult(ok);
+  burst(ok);
+  update();
+  msg.textContent = ok ? ('Успех! Ты получил ' + fmt(t) + ' vime.') : 'Не повезло, выбранные призы сгорели.';
+  const next = chance();
+  if(next) msg.textContent += ' Следующая попытка: шанс ' + (next >= 0.01 ? next.toFixed(2).replace('.', ',') : '<0,01') + '%.';
+}
+
+function upgrade(){
+  const c = chance();
+  if(spinning || !c) return;
+  const sel = fromArr();
+  if(!sel.length) return;
+
+  spinning = true;
+  getAudio();
+
+  const t = upTarget();
+  const roll = Math.random() * 100;
+  const ok = roll < c;
+  const btn = document.getElementById('upbtn');
+  const msg = document.getElementById('upmsg');
+  const pin = document.getElementById('uppin');
+  const gauge = upGauge();
+  const toInp = document.getElementById('upto');
+  const gFrom = document.getElementById('upfromgrid');
+  const gTo = document.getElementById('uptogrid');
+
+  inventory = inventory.filter(function(x){ return !upFromSet.has(x); });
+  upFromSet.clear();
+
+  if(ok){
+    const it = [VIME_ICON, fmt(t) + ' vime', 'currency', t];
+    it.__p = ['v', t];
+    inventory.unshift(it);
+  }
+
+  btn.disabled = true;
+  toInp.disabled = true;
+  [gFrom, gTo].forEach(function(el){ el.style.pointerEvents = 'none'; el.style.opacity = '.55'; });
+  msg.textContent = 'Крутим…';
+  gauge.classList.remove('win','lose');
+  gauge.classList.add('spinning');
+  Haptics.impact('heavy');
+
+  if(upAnim){ try{ upAnim.cancel(); }catch(e){} upAnim = null; }
+  pin.style.transform = 'rotate(0deg)';
+
+  const endDeg = 360 * 5 + roll * 3.6;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const time = reduced ? 1400 : 2000 + (100 - c)/100 * 1700;
+
+  let done = false;
+  function doneOnce(){
+    if(done) return;
+    done = true;
+    finishUpgrade(ok, t, c);
+  }
+
+  startTicks();
+
+  if(pin.animate){
+    upAnim = pin.animate(
+      [{ transform:'rotate(0deg)' }, { transform:'rotate(' + endDeg + 'deg)' }],
+      { duration: time, easing:'cubic-bezier(.12,.7,.15,1.06)', fill:'forwards' }
+    );
+    try{
+      upAnim.onfinish = function(){
+        pin.style.transform = 'rotate(' + endDeg + 'deg)';
+        try{ upAnim.cancel(); }catch(e){}
+        upAnim = null;
+        doneOnce();
+      };
+    }catch(e){}
+    setTimeout(doneOnce, time + 400);
+  } else {
+    pin.style.transform = 'rotate(' + endDeg + 'deg)';
+    setTimeout(doneOnce, time);
+  }
+}
+
+/* ===== DROPS / FEED ===== */
+function addDrop(key, r, who){
+  const f = document.getElementById('feed');
+  if(!f) return;
+  f.insertAdjacentHTML('afterbegin', '<div class="drop" style="--c:' + color(r) + '">' + who + '<b>' + r[1] + '</b>' + cases[key].name + '</div>');
+  while(f.children.length > 8) f.lastChild.remove();
+}
+const NICKS = ['PixelFox','CreeperKot','NeoMiner','Sky_Walker7','LavaBoy','FrostyWolf','DiamondCat','EnderMax','Shadow_Fix','KrutoyPanda','RedstonePro','MrTapok','Zefirka','BlazeRunner','Kirpich228','NightOwl_','Pelmeshek','VoidKnight'];
+function fakeDrop(){
+  const keys = Object.keys(cases);
+  const key = keys[Math.floor(Math.random()*keys.length)];
+  const top = cases[key].rewards.filter(function(r){ return r[5] >= 3; });
+  if(!top.length) return;
+  const r = top[Math.random() < .75 ? 0 : top.length - 1];
+  addDrop(key, r, NICKS[Math.floor(Math.random()*NICKS.length)]);
+}
+
+/* ===== BOOT ===== */
+initTelegram();
+document.getElementById('balIcon').innerHTML = vi();
+document.getElementById('soundbtn').textContent = soundOn ? '🔊' : '🔇';
+document.getElementById('soundbtn').onclick = function(){
+  soundOn = !soundOn;
+  this.textContent = soundOn ? '🔊' : '🔇';
+  save();
+  Haptics.select();
+};
+
+document.querySelectorAll('.tab').forEach(function(b){
+  b.onclick = function(){ go(b.dataset.tab); };
+});
+
+renderOdds('starterOdds','starter');
+renderOdds('walkOdds','walk');
+renderOdds('allinOdds','allin');
+renderOdds('nickOdds','nick');
+
+for(let i = 0; i < 8; i++) fakeDrop();
+(function tick(){
+  setTimeout(function(){ fakeDrop(); tick(); }, 2500 + Math.random()*3000);
+})();
+
+loadProfile().then(function(){
+  document.getElementById('soundbtn').textContent = soundOn ? '🔊' : '🔇';
+  go('cases');
+  update();
+});
+</script>
+</body>
+</html>
